@@ -6,3 +6,10 @@ coverage/
 *.log
 .env*
 !.env.example
+firebase-applet-config.json
+!firebase-applet-config.example.json
+*service-account*.json
+*serviceAccount*.json
+*.pem
+*.key
+*.p12

@@ -23,12 +23,17 @@ export const requireAuth = async (
     return;
   }
 
+  if (!adminAuth) {
+    res.status(503).json({ error: 'Authentication service is not configured.' });
+    return;
+  }
+
   try {
     req.user = await adminAuth.verifyIdToken(token);
     next();
     return;
   } catch (error) {
-    console.error('Error verifying Firebase ID token:', error);
+    console.error('Error verifying Firebase ID token:', error instanceof Error ? error.message : 'Unknown error');
     res.status(401).json({ error: 'Unauthorized: Invalid or expired token' });
     return;
   }

@@ -45,6 +45,16 @@ import { SKILL_TREE_NODES, XP_REWARDS } from './src/data/gamification.ts';
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 
+function sendServerError(
+  res: express.Response,
+  context: string,
+  error: unknown,
+  publicMessage: string,
+): void {
+  console.error(`${context}:`, error);
+  res.status(500).json({ error: publicMessage });
+}
+
 async function startServer() {
   const app = express();
   app.set('trust proxy', 1);
@@ -429,8 +439,7 @@ async function startServer() {
 
       res.json({ evaluation, passed, reward });
     } catch (error) {
-      console.error('System design evaluate error:', error);
-      res.status(500).json({ error: error instanceof Error ? error.message : 'Architecture evaluation failed.' });
+      sendServerError(res, 'System design evaluate error', error, 'Architecture evaluation failed.');
     }
   });
 
@@ -554,8 +563,7 @@ async function startServer() {
 
       res.json({ evaluation, passed, referenceApproach: challenge.referenceApproach, reward });
     } catch (error) {
-      console.error('Problem solving error:', error);
-      res.status(500).json({ error: error instanceof Error ? error.message : 'Failed to evaluate explanation.' });
+      sendServerError(res, 'Problem solving error', error, 'Failed to evaluate explanation.');
     }
   });
 
@@ -786,8 +794,7 @@ async function startServer() {
 
       res.json({ evaluation, passed, badgeName: passed ? boss.badgeName : null, reward });
     } catch (error) {
-      console.error('Boss battle evaluate error:', error);
-      res.status(500).json({ error: error instanceof Error ? error.message : 'Boss evaluation failed.' });
+      sendServerError(res, 'Boss battle evaluate error', error, 'Boss evaluation failed.');
     }
   });
 
@@ -820,8 +827,7 @@ async function startServer() {
 
       res.json({ session });
     } catch (error) {
-      console.error('Interview start error:', error);
-      res.status(500).json({ error: error instanceof Error ? error.message : 'Could not start AI interview.' });
+      sendServerError(res, 'Interview start error', error, 'Could not start AI interview.');
     }
   });
 
@@ -876,8 +882,7 @@ async function startServer() {
 
       res.json({ session: updated, shouldConclude: followUp.shouldConclude });
     } catch (error) {
-      console.error('Interview message error:', error);
-      res.status(500).json({ error: error instanceof Error ? error.message : 'Failed to process interview turn.' });
+      sendServerError(res, 'Interview message error', error, 'Failed to process interview turn.');
     }
   });
 
@@ -899,8 +904,7 @@ async function startServer() {
       const hint = await generateInterviewHint({ category: session.category, history });
       res.json({ hint });
     } catch (error) {
-      console.error('Interview hint error:', error);
-      res.status(500).json({ error: error instanceof Error ? error.message : 'Could not generate hint.' });
+      sendServerError(res, 'Interview hint error', error, 'Could not generate hint.');
     }
   });
 
@@ -951,8 +955,7 @@ async function startServer() {
 
       res.json({ session: updated, evaluation, reward });
     } catch (error) {
-      console.error('Interview finish error:', error);
-      res.status(500).json({ error: error instanceof Error ? error.message : 'Failed to evaluate interview.' });
+      sendServerError(res, 'Interview finish error', error, 'Failed to evaluate interview.');
     }
   });
 
@@ -975,8 +978,7 @@ async function startServer() {
         },
       });
     } catch (error) {
-      console.error('Practice interview start error:', error);
-      res.status(500).json({ error: error instanceof Error ? error.message : 'Could not start AI interview.' });
+      sendServerError(res, 'Practice interview start error', error, 'Could not start AI interview.');
     }
   });
 
@@ -1018,8 +1020,7 @@ async function startServer() {
         shouldConclude: followUp.shouldConclude,
       });
     } catch (error) {
-      console.error('Practice interview message error:', error);
-      res.status(500).json({ error: error instanceof Error ? error.message : 'Failed to process interview response.' });
+      sendServerError(res, 'Practice interview message error', error, 'Failed to process interview response.');
     }
   });
 
@@ -1036,8 +1037,7 @@ async function startServer() {
       const hint = await generateInterviewHint({ category, history });
       res.json({ hint });
     } catch (error) {
-      console.error('Practice hint error:', error);
-      res.status(500).json({ error: error instanceof Error ? error.message : 'Could not generate hint.' });
+      sendServerError(res, 'Practice hint error', error, 'Could not generate hint.');
     }
   });
 
@@ -1060,8 +1060,7 @@ async function startServer() {
       const evaluation = await evaluateInterviewTranscript(category, history);
       res.json({ evaluation, overallScore: Math.max(0, Math.min(100, evaluation.overallScore)) });
     } catch (error) {
-      console.error('Practice finish error:', error);
-      res.status(500).json({ error: error instanceof Error ? error.message : 'Failed to evaluate interview.' });
+      sendServerError(res, 'Practice finish error', error, 'Failed to evaluate interview.');
     }
   });
 
@@ -1109,10 +1108,7 @@ async function startServer() {
 
       res.json({ reply });
     } catch (error) {
-      console.error('Problem-solving tutor chat error:', error);
-      res.status(500).json({
-        error: error instanceof Error ? error.message : 'Tutor could not respond right now.',
-      });
+      sendServerError(res, 'Problem-solving tutor chat error', error, 'Tutor could not respond right now.');
     }
   });
 

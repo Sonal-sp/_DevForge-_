@@ -122,7 +122,7 @@ export default function App() {
   });
 
   const loadDashboard = useCallback(async () => {
-    if (!auth.currentUser) return;
+    if (!auth?.currentUser) return;
     setDashboardLoading(true);
     try {
       const [dashRes, lbRes] = await Promise.all([
@@ -149,6 +149,10 @@ export default function App() {
   }, []);
 
   useEffect(() => {
+    if (!auth) {
+      setAuthReady(true);
+      return;
+    }
     const unsub = onAuthStateChanged(auth, (user) => {
       setFirebaseUser(user);
       setAuthReady(true);
@@ -168,7 +172,9 @@ export default function App() {
       setRoute(destination || 'dashboard');
     } catch (err) {
       const msg = err instanceof Error ? err.message : 'Sign-in cancelled.';
-      if (!msg.includes('popup-closed-by-user')) {
+      if (msg.includes('not configured')) {
+        toast.error(msg);
+      } else if (!msg.includes('popup-closed-by-user')) {
         toast.error('Unable to sign in with Google. Please allow popups and try again.');
       }
     }
